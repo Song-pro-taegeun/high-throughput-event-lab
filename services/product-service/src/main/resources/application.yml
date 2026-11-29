@@ -1,0 +1,51 @@
+server:
+  port: ${SERVER_PORT:18082}
+
+spring:
+  application:
+    name: product-service
+  datasource:
+    url: ${DB_URL:jdbc:mariadb://localhost:13309/product_service}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  flyway.enabled: true
+  data.redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:16380}
+    database: ${REDIS_DATABASE:0}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:39092,localhost:39093,localhost:39094}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties.enable.idempotence: true
+    consumer:
+      group-id: product-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener.ack-mode: record
+
+app:
+  outbox:
+    enabled: true
+    poll-interval: 500
+    batch-size: 100
+    max-attempts: 10
+    send-timeout: 5s
+    lease-duration: 30s
+    retry-delay: 5s
+
+management:
+  endpoints.web.exposure.include: health,info,prometheus,metrics
+  endpoint.health.probes.enabled: true
+  metrics.tags.application: ${spring.application.name}
+
+springdoc.swagger-ui.path: /swagger-ui.html
+
+logging.file.name: ${LOG_DIR:logs}/product-service.log

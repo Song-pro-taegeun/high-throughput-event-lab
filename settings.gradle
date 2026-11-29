@@ -1,0 +1,9 @@
+rootProject.name = 'high-throughput-event-lab'
+
+include 'common:event-contracts'
+include 'common:web-support'
+include 'services:member-service'
+include 'services:product-service'
+include 'services:cart-service'
+include 'services:order-service'
+include 'services:notification-service'

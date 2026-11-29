@@ -1,0 +1,34 @@
+server:
+  port: ${SERVER_PORT:18085}
+
+spring:
+  application.name: notification-service
+  datasource:
+    url: ${DB_URL:jdbc:mariadb://localhost:13309/notification_service}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  flyway.enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:39092,localhost:39093,localhost:39094}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: notification-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener.ack-mode: record
+
+management:
+  endpoints.web.exposure.include: health,info,prometheus,metrics
+  endpoint.health.probes.enabled: true
+  metrics.tags.application: ${spring.application.name}
+
+springdoc.swagger-ui.path: /swagger-ui.html
+
+logging.file.name: ${LOG_DIR:logs}/notification-service.log

@@ -1,0 +1,10 @@
+.gradle/
+**/build/
+.idea/
+*.iml
+.DS_Store
+out/
+logs/*
+!logs/.gitkeep
+*.log
+.env

@@ -1,0 +1,22 @@
+local.file_match "spring_services" {
+  path_targets = [
+    {"__path__" = "/var/log/apps/member-service.log", "application" = "member-service", "job" = "spring-services"},
+    {"__path__" = "/var/log/apps/product-service.log", "application" = "product-service", "job" = "spring-services"},
+    {"__path__" = "/var/log/apps/cart-service.log", "application" = "cart-service", "job" = "spring-services"},
+    {"__path__" = "/var/log/apps/order-service.log", "application" = "order-service", "job" = "spring-services"},
+    {"__path__" = "/var/log/apps/notification-service.log", "application" = "notification-service", "job" = "spring-services"},
+  ]
+  sync_period = "5s"
+}
+
+loki.source.file "spring_services" {
+  targets       = local.file_match.spring_services.targets
+  forward_to    = [loki.write.local.receiver]
+  tail_from_end = false
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

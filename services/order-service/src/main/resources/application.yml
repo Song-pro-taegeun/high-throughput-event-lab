@@ -1,0 +1,48 @@
+server:
+  port: ${SERVER_PORT:18084}
+
+spring:
+  application.name: order-service
+  datasource:
+    url: ${DB_URL:jdbc:mariadb://localhost:13309/order_service}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  flyway.enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:39092,localhost:39093,localhost:39094}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties.enable.idempotence: true
+    consumer:
+      group-id: order-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener.ack-mode: record
+
+app:
+  cart-service-url: ${CART_SERVICE_URL:http://localhost:18083}
+  member-service-url: ${MEMBER_SERVICE_URL:http://localhost:18081}
+  outbox:
+    enabled: true
+    poll-interval: 500
+    batch-size: 100
+    max-attempts: 10
+    send-timeout: 5s
+    lease-duration: 30s
+    retry-delay: 5s
+
+management:
+  endpoints.web.exposure.include: health,info,prometheus,metrics
+  endpoint.health.probes.enabled: true
+  metrics.tags.application: ${spring.application.name}
+
+springdoc.swagger-ui.path: /swagger-ui.html
+
+logging.file.name: ${LOG_DIR:logs}/order-service.log
