@@ -16,14 +16,14 @@ public class OutboxProcessor {
     private final OutboxProperties properties;
 
     @Transactional
-    public List<ClaimedEvent> claim() {
+    public List<ClaimedEvent> claimAvailableEvents() {
         LocalDateTime now = LocalDateTime.now();
         List<OutboxEvent> events = outboxEventRepository.findClaimable(
                 OutboxEvent.Status.PENDING, OutboxEvent.Status.PROCESSING, now,
                 PageRequest.of(0, properties.batchSize())
         );
         return IntStream.range(0, events.size())
-                .mapToObj(index -> claim(events.get(index), now, index))
+                .mapToObj(index -> transitionToProcessing(events.get(index), now, index))
                 .toList();
     }
 
@@ -45,9 +45,9 @@ public class OutboxProcessor {
         return new FailureResult(updatedRows == 1, nextStatus, attempts);
     }
 
-    private ClaimedEvent claim(OutboxEvent event, LocalDateTime now, int batchIndex) {
+    private ClaimedEvent transitionToProcessing(OutboxEvent event, LocalDateTime now, int batchIndex) {
         String claimToken = UUID.randomUUID().toString();
-        event.claim(claimToken, now,
+        event.startProcessing(claimToken, now,
                 properties.leaseDuration().plus(properties.sendTimeout().multipliedBy(batchIndex)));
         return new ClaimedEvent(event.getId(), event.getTopic(), event.getEventKey(), event.getPayload(),
                 event.getAttempts(), claimToken);

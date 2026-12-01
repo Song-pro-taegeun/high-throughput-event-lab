@@ -7,9 +7,14 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
+@Getter
 @Entity
 @Table(name = "dead_letter_event")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class DeadLetterEvent {
     /** DLT 보관 레코드의 내부 식별자입니다. */
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -41,5 +46,4 @@ public class DeadLetterEvent {
     /** DLT 저장 컨슈머가 레코드를 DB에 수신한 시각입니다. */
     @Column(name = "received_at", nullable = false)
     private LocalDateTime receivedAt;
-    protected DeadLetterEvent() {}
 }

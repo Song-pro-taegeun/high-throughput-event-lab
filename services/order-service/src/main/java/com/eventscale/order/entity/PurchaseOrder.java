@@ -15,9 +15,14 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
+@Getter
 @Entity
 @Table(name = "orders")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class PurchaseOrder {
     /** 주문 테이블의 내부 식별자이자 주문 번호입니다. */
     @Id
@@ -49,9 +54,6 @@ public class PurchaseOrder {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
-    protected PurchaseOrder() {
-    }
-
     public PurchaseOrder(Long memberId) {
         this.memberId = memberId;
         this.status = OrderStatus.PENDING;
@@ -81,31 +83,7 @@ public class PurchaseOrder {
         return true;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public Long getMemberId() {
-        return memberId;
-    }
-
-    public OrderStatus getStatus() {
-        return status;
-    }
-
-    public String getRejectionReason() {
-        return rejectionReason;
-    }
-
-    public BigDecimal getTotalAmount() {
-        return totalAmount;
-    }
-
     public List<OrderLine> getLines() {
         return List.copyOf(lines);
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
     }
 }

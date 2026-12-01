@@ -10,9 +10,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
+@Getter
 @Entity
 @Table(name = "outbox_event")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class OutboxEvent {
     /** Outbox 테이블 내부 식별자입니다. Kafka 이벤트 ID와는 별개입니다. */
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -60,8 +65,6 @@ public class OutboxEvent {
     @Column(name = "claim_token", length = 36)
     private String claimToken;
 
-    protected OutboxEvent() {}
-
     private OutboxEvent(String eventId, String topic, String eventKey, String eventType,
                         String payload, LocalDateTime createdAt) {
         this.eventId = eventId;
@@ -79,18 +82,12 @@ public class OutboxEvent {
         return new OutboxEvent(eventId, topic, eventKey, eventType, payload, createdAt);
     }
 
-    public void claim(String claimToken, LocalDateTime claimedAt, Duration leaseDuration) {
+    public void startProcessing(String claimToken, LocalDateTime processingStartedAt, Duration leaseDuration) {
         status = Status.PROCESSING;
-        processingStartedAt = claimedAt;
-        leaseUntil = claimedAt.plus(leaseDuration);
+        this.processingStartedAt = processingStartedAt;
+        leaseUntil = processingStartedAt.plus(leaseDuration);
         this.claimToken = claimToken;
     }
-
-    public Long getId() { return id; }
-    public String getTopic() { return topic; }
-    public String getEventKey() { return eventKey; }
-    public String getPayload() { return payload; }
-    public int getAttempts() { return attempts; }
 
     public enum Status { PENDING, PROCESSING, PUBLISHED, FAILED }
 }

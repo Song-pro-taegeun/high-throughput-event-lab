@@ -10,9 +10,14 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
+@Getter
 @Entity
 @Table(name = "products")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Product {
     /** 상품 테이블의 내부 식별자입니다. */
     @Id
@@ -32,6 +37,7 @@ public class Product {
     private long stock;
 
     /** 동시 재고 변경의 유실 갱신을 감지하기 위한 JPA 낙관적 락 버전입니다. */
+    @Getter(AccessLevel.NONE)
     @Version
     @Column(nullable = false)
     private long version;
@@ -43,9 +49,6 @@ public class Product {
     /** 가격이나 재고 등 상품 상태가 마지막으로 변경된 시각입니다. */
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
-
-    protected Product() {
-    }
 
     public Product(String name, BigDecimal price, long stock) {
         this.name = name;
@@ -67,27 +70,4 @@ public class Product {
         updatedAt = LocalDateTime.now();
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public BigDecimal getPrice() {
-        return price;
-    }
-
-    public long getStock() {
-        return stock;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
 }

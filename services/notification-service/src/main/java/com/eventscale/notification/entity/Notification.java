@@ -7,9 +7,14 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
+@Getter
 @Entity
 @Table(name = "notifications")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Notification {
     /** 알림 테이블의 내부 식별자입니다. */
     @Id
@@ -36,9 +41,6 @@ public class Notification {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
-    protected Notification() {
-    }
-
     public Notification(String eventId, Long memberId, String eventType, String message) {
         this.eventId = eventId;
         this.memberId = memberId;
@@ -47,27 +49,4 @@ public class Notification {
         this.createdAt = LocalDateTime.now();
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public String getEventId() {
-        return eventId;
-    }
-
-    public Long getMemberId() {
-        return memberId;
-    }
-
-    public String getEventType() {
-        return eventType;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
 }

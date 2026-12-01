@@ -14,6 +14,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface OutboxEventRepository extends JpaRepository<OutboxEvent, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
+    // Hibernate에서 -2는 LockOptions.SKIP_LOCKED를 의미한다.
     @QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "-2"))
     @Query("""
             SELECT event

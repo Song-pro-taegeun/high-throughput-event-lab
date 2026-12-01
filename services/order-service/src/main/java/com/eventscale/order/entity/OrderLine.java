@@ -10,9 +10,14 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
+@Getter
 @Entity
 @Table(name = "order_lines")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class OrderLine {
     /** 주문 상품 행의 내부 식별자입니다. */
     @Id
@@ -20,6 +25,7 @@ public class OrderLine {
     private Long id;
 
     /** 이 상품 행을 소유하는 주문입니다. DB에는 order_id 외래 키로 저장됩니다. */
+    @Getter(AccessLevel.NONE)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "order_id", nullable = false)
     private PurchaseOrder order;
@@ -40,9 +46,6 @@ public class OrderLine {
     @Column(nullable = false)
     private int quantity;
 
-    protected OrderLine() {
-    }
-
     OrderLine(PurchaseOrder order, Long productId, String productName, BigDecimal unitPrice, int quantity) {
         this.order = order;
         this.productId = productId;
@@ -51,19 +54,4 @@ public class OrderLine {
         this.quantity = quantity;
     }
 
-    public Long getProductId() {
-        return productId;
-    }
-
-    public String getProductName() {
-        return productName;
-    }
-
-    public BigDecimal getUnitPrice() {
-        return unitPrice;
-    }
-
-    public int getQuantity() {
-        return quantity;
-    }
 }

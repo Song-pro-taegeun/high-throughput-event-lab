@@ -10,9 +10,14 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
+@Getter
 @Entity
 @Table(name = "cart_items")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class CartItem {
     /** 장바구니 상품 행의 내부 식별자입니다. */
     @Id
@@ -20,6 +25,7 @@ public class CartItem {
     private Long id;
 
     /** 이 상품 행을 소유하는 장바구니입니다. DB에는 cart_id 외래 키로 저장됩니다. */
+    @Getter(AccessLevel.NONE)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "cart_id", nullable = false)
     private Cart cart;
@@ -40,9 +46,6 @@ public class CartItem {
     @Column(nullable = false)
     private int quantity;
 
-    protected CartItem() {
-    }
-
     CartItem(Cart cart, Long productId, String productName, BigDecimal unitPrice, int quantity) {
         this.cart = cart;
         this.productId = productId;
@@ -55,19 +58,4 @@ public class CartItem {
         this.quantity += quantity;
     }
 
-    public Long getProductId() {
-        return productId;
-    }
-
-    public String getProductName() {
-        return productName;
-    }
-
-    public BigDecimal getUnitPrice() {
-        return unitPrice;
-    }
-
-    public int getQuantity() {
-        return quantity;
-    }
 }

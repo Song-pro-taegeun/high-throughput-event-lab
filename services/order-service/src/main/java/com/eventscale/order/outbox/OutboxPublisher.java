@@ -22,7 +22,7 @@ public class OutboxPublisher {
 
     @Scheduled(fixedDelayString = "${app.outbox.poll-interval:500}")
     public void publishPendingEvents() {
-        outboxProcessor.claim().forEach(this::publish);
+        outboxProcessor.claimAvailableEvents().forEach(this::publish);
     }
 
     private void publish(OutboxProcessor.ClaimedEvent event) {

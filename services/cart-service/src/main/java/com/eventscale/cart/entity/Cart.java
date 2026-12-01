@@ -12,9 +12,14 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
+@Getter
 @Entity
 @Table(name = "carts")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Cart {
     /** 장바구니 테이블의 내부 식별자입니다. */
     @Id
@@ -37,9 +42,6 @@ public class Cart {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    protected Cart() {
-    }
-
     public Cart(Long memberId) {
         this.memberId = memberId;
         this.createdAt = LocalDateTime.now();
@@ -60,14 +62,6 @@ public class Cart {
     public void clear() {
         items.clear();
         updatedAt = LocalDateTime.now();
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public Long getMemberId() {
-        return memberId;
     }
 
     public List<CartItem> getItems() {
